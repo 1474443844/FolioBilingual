@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -62,6 +62,52 @@ function extractInspectableToken(formValue: string): string | null {
   return first;
 }
 
+const VIEWPORT_MARGIN = 12;
+const ANCHOR_WORD_HEIGHT = 28;
+
+function computePopoverPosition(
+  anchorX: number,
+  anchorY: number,
+  cardWidth: number,
+  cardHeight: number,
+  vw: number,
+  vh: number
+): { left: number; top: number; maxHeight: number } {
+  const maxHeight = Math.min(560, Math.max(220, vh - VIEWPORT_MARGIN * 2));
+  const effectiveHeight = Math.min(Math.max(cardHeight, 120), maxHeight);
+  const effectiveWidth = Math.min(
+    Math.max(cardWidth, 260),
+    Math.max(260, vw - VIEWPORT_MARGIN * 2)
+  );
+
+  const maxLeft = Math.max(VIEWPORT_MARGIN, vw - effectiveWidth - VIEWPORT_MARGIN);
+  const left = Math.min(Math.max(VIEWPORT_MARGIN, anchorX - effectiveWidth / 2), maxLeft);
+
+  const spaceBelow = vh - VIEWPORT_MARGIN - anchorY;
+  const anchorTopY = Math.max(VIEWPORT_MARGIN, anchorY - ANCHOR_WORD_HEIGHT);
+  const spaceAbove = anchorTopY - VIEWPORT_MARGIN;
+
+  let rawTop: number;
+  if (spaceBelow >= effectiveHeight) {
+    rawTop = anchorY;
+  } else if (spaceAbove >= effectiveHeight) {
+    rawTop = anchorTopY - effectiveHeight;
+  } else if (spaceAbove > spaceBelow) {
+    rawTop = anchorTopY - effectiveHeight;
+  } else {
+    rawTop = anchorY;
+  }
+
+  const maxTop = Math.max(VIEWPORT_MARGIN, vh - VIEWPORT_MARGIN - effectiveHeight);
+  const top = Math.min(Math.max(VIEWPORT_MARGIN, rawTop), maxTop);
+
+  return {
+    left: Math.round(left),
+    top: Math.round(top),
+    maxHeight: Math.round(maxHeight),
+  };
+}
+
 export const SelectionPopover: React.FC<SelectionPopoverProps> = ({
   state,
   existingVocab,
@@ -114,17 +160,67 @@ export const SelectionPopover: React.FC<SelectionPopoverProps> = ({
   const result = state.result;
   const displayWord = result?.word || state.word;
 
-  // Clamp coordinates cleanly inside viewport (mobile & desktop safe)
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
-  const cardWidth = Math.min(428, Math.max(280, vw - 24));
-  const maxLeft = Math.max(12, vw - cardWidth - 12);
-  const clampedLeft = Math.min(Math.max(12, state.x - cardWidth / 2), maxLeft);
-  const estimatedHeight = 450;
-  const placeAbove = state.y + estimatedHeight > vh && state.y > 260;
-  const clampedTop = placeAbove
-    ? Math.max(12, state.y - estimatedHeight)
-    : Math.min(Math.max(12, state.y), Math.max(12, vh - 340));
+  const [popoverPos, setPopoverPos] = useState<{
+    left: number;
+    top: number;
+    maxHeight: number;
+  }>(() => {
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+    return computePopoverPosition(state.x, state.y, 428, 560, vw, vh);
+  });
+
+  const updatePopoverPosition = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const vw = window.innerWidth;
+    const vh = window.visualViewport?.height || window.innerHeight;
+    const el = popoverRef.current;
+    const measuredW = el ? el.offsetWidth : Math.min(428, vw - VIEWPORT_MARGIN * 2);
+    const measuredH = el ? el.offsetHeight : 480;
+    const next = computePopoverPosition(state.x, state.y, measuredW, measuredH, vw, vh);
+    setPopoverPos((prev) =>
+      prev.left === next.left && prev.top === next.top && prev.maxHeight === next.maxHeight
+        ? prev
+        : next
+    );
+  }, [state.x, state.y]);
+
+  useLayoutEffect(() => {
+    updatePopoverPosition();
+  }, [
+    updatePopoverPosition,
+    state.loading,
+    state.word,
+    state.result,
+    state.error,
+    state.contextLoading,
+    state.contextError,
+    showAllSenses,
+    showLemmaParadigm,
+  ]);
+
+  useEffect(() => {
+    const el = popoverRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const handleResize = () => updatePopoverPosition();
+    window.addEventListener('resize', handleResize);
+    window.visualViewport?.addEventListener('resize', handleResize);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        updatePopoverPosition();
+      });
+      ro.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.visualViewport?.removeEventListener('resize', handleResize);
+      ro?.disconnect();
+    };
+  }, [updatePopoverPosition]);
 
   const parseTags = () =>
     tagInput
@@ -274,10 +370,11 @@ export const SelectionPopover: React.FC<SelectionPopoverProps> = ({
       ref={popoverRef}
       role="dialog"
       aria-label="词典与划词释义卡片"
-      className="fixed z-50 w-[428px] max-w-[calc(100vw-24px)] max-h-[min(560px,calc(100dvh-24px))] flex flex-col rounded-xl border shadow-lg transition-opacity duration-150"
+      className="fixed z-50 w-[428px] max-w-[calc(100vw-24px)] flex flex-col rounded-xl border shadow-lg transition-opacity duration-150"
       style={{
-        left: clampedLeft,
-        top: clampedTop,
+        left: popoverPos.left,
+        top: popoverPos.top,
+        maxHeight: popoverPos.maxHeight,
         backgroundColor: 'var(--bg-elevated)',
         borderColor: 'var(--border-strong)',
         color: 'var(--text-primary)',
