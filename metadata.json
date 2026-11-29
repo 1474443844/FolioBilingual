@@ -1,0 +1,6 @@
+{
+  "name": "墨韵双译 · FolioBilingual",
+  "description": "温润纸感书刊风中英文对照 PDF 阅读器，支持划词翻译、一键段落与全文双语对照、自定义 LLM 提供商、全功能生词本与闪卡复习，以及浏览器本地存储与 WebDAV 网盘同步。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

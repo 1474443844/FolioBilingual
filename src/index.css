@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #FBF9F5;
+  --bg-surface: #F3EFE8;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #EAE4D8;
+  --border-hairline: #E3DCCE;
+  --border-strong: #CFC5B4;
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #78716C;
+  --accent-primary: #1E3A8A;
+  --accent-primary-hover: #172E6E;
+  --accent-on-primary: #FFFFFF;
+  --accent-soft: #E8EEF9;
+  --accent-ink: #14532D;
+  --accent-on-ink: #FFFFFF;
+  --accent-ink-soft: #E6F0EA;
+  --accent-danger: #C22929;
+  --highlight-bg: rgba(30, 58, 138, 0.12);
+  --highlight-ring: rgba(30, 58, 138, 0.35);
+  --selection-pdf-bg: rgba(30, 58, 138, 0.28);
+  --hover-word-bg: rgba(30, 58, 138, 0.14);
+  --hover-word-underline: rgba(30, 58, 138, 0.55);
+  --pdf-paper-bg: #FFFFFF;
+  --pdf-filter: none;
+}
+
+.sepia {
+  --bg-canvas: #F3EAD6;
+  --bg-surface: #EAE0C8;
+  --bg-elevated: #F8F2E4;
+  --bg-subtle: #DFD3B8;
+  --border-hairline: #D8C9AA;
+  --border-strong: #BFA982;
+  --text-primary: #2D2318;
+  --text-secondary: #5B4936;
+  --text-muted: #75604A;
+  --accent-primary: #8C4A1C;
+  --accent-primary-hover: #733B14;
+  --accent-on-primary: #FFFDF9;
+  --accent-soft: #EBE0CC;
+  --accent-ink: #2D5A3D;
+  --accent-on-ink: #FFFDF9;
+  --accent-ink-soft: #E0E7D7;
+  --accent-danger: #A63626;
+  --highlight-bg: rgba(140, 74, 28, 0.13);
+  --highlight-ring: rgba(140, 74, 28, 0.38);
+  --selection-pdf-bg: rgba(140, 74, 28, 0.28);
+  --hover-word-bg: rgba(140, 74, 28, 0.15);
+  --hover-word-underline: rgba(140, 74, 28, 0.62);
+  --pdf-paper-bg: #F5ECD8;
+  --pdf-filter: sepia(0.32) brightness(0.95) contrast(0.94);
+}
+
+.dark {
+  --bg-canvas: #161513;
+  --bg-surface: #201E1B;
+  --bg-elevated: #282521;
+  --bg-subtle: #312D28;
+  --border-hairline: #34302A;
+  --border-strong: #4A443C;
+  --text-primary: #EDEAE4;
+  --text-secondary: #BDB6AA;
+  --text-muted: #938C80;
+  --accent-primary: #60A5FA;
+  --accent-primary-hover: #93C5FD;
+  --accent-on-primary: #0F172A;
+  --accent-soft: rgba(96, 165, 250, 0.15);
+  --accent-ink: #6EE7B7;
+  --accent-on-ink: #06281E;
+  --accent-ink-soft: rgba(110, 231, 183, 0.14);
+  --accent-danger: #F87171;
+  --highlight-bg: rgba(96, 165, 250, 0.2);
+  --highlight-ring: rgba(96, 165, 250, 0.5);
+  --selection-pdf-bg: rgba(96, 165, 250, 0.38);
+  --hover-word-bg: rgba(96, 165, 250, 0.22);
+  --hover-word-underline: rgba(96, 165, 250, 0.72);
+  --pdf-paper-bg: #1F1D1A;
+  --pdf-filter: invert(0.88) hue-rotate(180deg) brightness(0.95) contrast(0.92);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background-color: var(--highlight-bg);
+    color: inherit;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.font-display {
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+}
+
+.font-serif-read {
+  font-family: "Source Serif 4", "Noto Serif SC", Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accurate interactive PDF.js TextLayer overlay (matches pdfjs-dist v6 layout & scaleX metrics) */
+.pdf-text-layer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: transparent;
+  user-select: text;
+  -webkit-user-select: text;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor, 1) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-text-layer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pdf-text-layer > :not(.markedContent),
+.pdf-text-layer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdf-text-layer .markedContent {
+  display: contents;
+}
+
+.pdf-text-layer[data-main-rotation="90"] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.pdf-text-layer[data-main-rotation="180"] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.pdf-text-layer[data-main-rotation="270"] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.pdf-text-layer ::selection {
+  background: var(--selection-pdf-bg);
+  color: transparent;
+}
+
+.pdf-text-layer br::selection {
+  background: transparent;
+}
+
+/* Gentle paper-ink scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@keyframes pulse-highlight {
+  0% {
+    box-shadow: 0 0 0 0 var(--highlight-ring);
+    background-color: var(--highlight-bg);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+    background-color: var(--highlight-bg);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    background-color: transparent;
+  }
+}
+
+.animate-jump-highlight {
+  animation: pulse-highlight 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
