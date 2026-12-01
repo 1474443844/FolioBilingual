@@ -8,6 +8,7 @@ export interface ReaderPreferences {
   lookupMode: WordLookupMode;
   hoverDelayMs: number;
   lookupEngine: WordLookupEngine;
+  allowSelectionInHover?: boolean;
 }
 
 export type ReaderViewMode = 'split' | 'interleaved' | 'original';

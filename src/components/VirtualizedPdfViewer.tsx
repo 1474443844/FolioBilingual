@@ -23,6 +23,7 @@ interface VirtualizedPdfViewerProps {
   highlightedParagraphId: string | null;
   lookupMode: WordLookupMode;
   hoverDelayMs: number;
+  allowSelectionInHover?: boolean;
   activeLookupWord?: string;
   jumpRequest: PdfJumpRequest | null;
   onEffectiveScaleChange?: (effectiveScale: number) => void;
@@ -55,6 +56,7 @@ export const VirtualizedPdfViewer: React.FC<VirtualizedPdfViewerProps> = ({
   highlightedParagraphId,
   lookupMode,
   hoverDelayMs,
+  allowSelectionInHover = false,
   activeLookupWord,
   jumpRequest,
   onEffectiveScaleChange,
@@ -535,6 +537,7 @@ export const VirtualizedPdfViewer: React.FC<VirtualizedPdfViewerProps> = ({
             highlightedParagraphId={highlightedParagraphId}
             lookupMode={lookupMode}
             hoverDelayMs={hoverDelayMs}
+            allowSelectionInHover={allowSelectionInHover}
             activeLookupWord={activeLookupWord}
             onSelectParagraph={onSelectParagraph}
             onTranslateParagraph={onTranslateParagraph}

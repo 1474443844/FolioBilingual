@@ -429,6 +429,7 @@ const DEFAULT_READER_PREFS: ReaderPreferences = {
   lookupMode: 'selection',
   hoverDelayMs: 450,
   lookupEngine: 'dictionary',
+  allowSelectionInHover: false,
 };
 
 export function loadReaderPreferences(): ReaderPreferences {
@@ -443,7 +444,8 @@ export function loadReaderPreferences(): ReaderPreferences {
       Number.isFinite(rawDelay) && rawDelay >= 150 && rawDelay <= 1500
         ? Math.round(rawDelay)
         : DEFAULT_READER_PREFS.hoverDelayMs;
-    return { lookupMode, hoverDelayMs, lookupEngine };
+    const allowSelectionInHover = Boolean(parsed?.allowSelectionInHover);
+    return { lookupMode, hoverDelayMs, lookupEngine, allowSelectionInHover };
   } catch {
     return DEFAULT_READER_PREFS;
   }

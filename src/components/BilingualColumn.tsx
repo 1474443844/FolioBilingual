@@ -27,6 +27,7 @@ interface BilingualColumnProps {
   highlightedParagraphId: string | null;
   lookupMode: WordLookupMode;
   hoverDelayMs: number;
+  allowSelectionInHover?: boolean;
   activeLookupWord?: string;
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   syncTarget?: { pageNumber: number; seq: number; instant?: boolean } | null;
@@ -175,6 +176,7 @@ export const BilingualColumn: React.FC<BilingualColumnProps> = ({
   highlightedParagraphId,
   lookupMode,
   hoverDelayMs,
+  allowSelectionInHover = false,
   activeLookupWord,
   scrollContainerRef,
   syncTarget,
@@ -297,6 +299,10 @@ export const BilingualColumn: React.FC<BilingualColumnProps> = ({
 
   const handleSelectionInParagraph = (p: ParagraphBlock) => {
     isDraggingRef.current = false;
+    if (lookupMode !== 'selection' && !allowSelectionInHover) {
+      clearHover();
+      return;
+    }
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) return;
     const raw = sel.toString().replace(/\s+/g, ' ').trim();

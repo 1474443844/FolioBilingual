@@ -152,13 +152,26 @@ export const SyncSettingsView: React.FC<SyncSettingsViewProps> = ({
     onToast(
       'info',
       mode === 'hover'
-        ? '已切换为「悬停翻译」：鼠标停留在单词上即可自动查词，划选短语依然可用。'
+        ? readerPrefs.allowSelectionInHover
+          ? '已切换为「悬停翻译」：鼠标停留在单词上自动查词，同时保留划选短语弹窗翻译。'
+          : '已切换为「悬停翻译」：鼠标停留在单词上自动查词，拖拽划选仅用于选中复制。'
         : '已切换为「划词翻译」：拖拽选中单词或短语后弹出语境词卡。'
     );
   };
 
   const handleHoverDelayChange = (hoverDelayMs: number) => {
     onSaveReaderPrefs({ ...readerPrefs, hoverDelayMs });
+  };
+
+  const handleToggleAllowSelectionInHover = () => {
+    const next = !readerPrefs.allowSelectionInHover;
+    onSaveReaderPrefs({ ...readerPrefs, allowSelectionInHover: next });
+    onToast(
+      'info',
+      next
+        ? '已开启悬停模式划词联动：拖选短语或双击单词也会弹出翻译卡片。'
+        : '已关闭悬停模式划词联动：拖拽划选仅用于选中复制，不弹出翻译卡片。'
+    );
   };
 
   const handleLookupEngineChange = (lookupEngine: WordLookupEngine) => {
@@ -446,49 +459,88 @@ export const SyncSettingsView: React.FC<SyncSettingsViewProps> = ({
                   )}
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  将光标轻停在英文单词上方片刻即自动高亮并弹出译文，快速泛读更顺手；拖拽划选短语同样保留。
+                  将光标轻停在英文单词上方片刻即自动高亮并弹出译文，快速泛读更顺手；可在下方按需决定是否同时保留划词弹窗。
                 </p>
               </button>
             </div>
 
             {readerPrefs.lookupMode === 'hover' && (
-              <div
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg border"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-hairline)',
-                }}
-              >
-                <div>
-                  <div className="text-xs font-semibold">悬停触发延迟</div>
-                  <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                    光标停留在同一单词达到设定时长后自动查词，已查过的词会走本地瞬时缓存。
-                  </div>
-                </div>
+              <div className="space-y-3">
                 <div
-                  className="inline-flex items-center p-1 rounded-lg border self-start sm:self-auto shrink-0"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg border"
                   style={{
-                    backgroundColor: 'var(--bg-canvas)',
+                    backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-hairline)',
                   }}
                 >
-                  {HOVER_DELAY_OPTIONS.map((opt) => {
-                    const active = readerPrefs.hoverDelayMs === opt.ms;
-                    return (
-                      <button
-                        key={opt.ms}
-                        type="button"
-                        onClick={() => handleHoverDelayChange(opt.ms)}
-                        className="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap"
-                        style={{
-                          backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
-                          color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                        }}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
+                  <div>
+                    <div className="text-xs font-semibold">悬停触发延迟</div>
+                    <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      光标停留在同一单词达到设定时长后自动查词，已查过的词会走本地瞬时缓存。
+                    </div>
+                  </div>
+                  <div
+                    className="inline-flex items-center p-1 rounded-lg border self-start sm:self-auto shrink-0"
+                    style={{
+                      backgroundColor: 'var(--bg-canvas)',
+                      borderColor: 'var(--border-hairline)',
+                    }}
+                  >
+                    {HOVER_DELAY_OPTIONS.map((opt) => {
+                      const active = readerPrefs.hoverDelayMs === opt.ms;
+                      return (
+                        <button
+                          key={opt.ms}
+                          type="button"
+                          onClick={() => handleHoverDelayChange(opt.ms)}
+                          className="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap"
+                          style={{
+                            backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
+                            color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div
+                  className="flex items-center justify-between gap-4 p-4 rounded-lg border"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-hairline)',
+                  }}
+                >
+                  <div>
+                    <div className="text-xs font-semibold">悬停模式下同时允许划词翻译</div>
+                    <div className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                      关闭时，拖拽划选或双击仅用于选中与复制文本，避免误弹窗；开启后可在悬停查词的同时拖选短语弹窗翻译。
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(readerPrefs.allowSelectionInHover)}
+                    aria-label="悬停模式下同时允许划词翻译"
+                    onClick={handleToggleAllowSelectionInHover}
+                    className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer"
+                    style={{
+                      backgroundColor: readerPrefs.allowSelectionInHover
+                        ? 'var(--accent-primary)'
+                        : 'var(--border-strong)',
+                    }}
+                  >
+                    <span
+                      className="inline-block h-4 w-4 rounded-full bg-white transition-transform"
+                      style={{
+                        transform: readerPrefs.allowSelectionInHover
+                          ? 'translateX(24px)'
+                          : 'translateX(4px)',
+                      }}
+                    />
+                  </button>
                 </div>
               </div>
             )}

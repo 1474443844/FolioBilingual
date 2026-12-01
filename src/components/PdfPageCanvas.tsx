@@ -29,6 +29,7 @@ interface PdfPageCanvasProps {
   highlightedParagraphId: string | null;
   lookupMode: WordLookupMode;
   hoverDelayMs: number;
+  allowSelectionInHover?: boolean;
   activeLookupWord?: string;
   onSelectParagraph: (paragraphId: string) => void;
   onTranslateParagraph: (paragraph: ParagraphBlock) => void;
@@ -56,6 +57,7 @@ const PdfPageCanvasInner: React.FC<PdfPageCanvasProps> = ({
   highlightedParagraphId,
   lookupMode,
   hoverDelayMs,
+  allowSelectionInHover = false,
   activeLookupWord,
   onSelectParagraph,
   onTranslateParagraph,
@@ -364,6 +366,10 @@ const PdfPageCanvasInner: React.FC<PdfPageCanvasProps> = ({
         return;
       }
 
+      if (lookupMode !== 'selection' && !allowSelectionInHover) {
+        return;
+      }
+
       const finalRect = containerRef.current?.getBoundingClientRect();
       if (latestSelection && finalRect) {
         submitGlyphSelection(latestSelection, map, finalRect);
@@ -387,12 +393,14 @@ const PdfPageCanvasInner: React.FC<PdfPageCanvasProps> = ({
     const built = buildSelectionFromRange(map, word.startIdx, word.endIdx);
     if (!built) return;
     setSelectionResult(built);
-    submitGlyphSelection(built, map, coords.containerRect);
+    if (lookupMode === 'selection' || allowSelectionInHover) {
+      submitGlyphSelection(built, map, coords.containerRect);
+    }
   };
 
   const handleSurfaceMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (lookupMode !== 'hover') return;
-    if (isDraggingRef.current || e.buttons !== 0) return;
+    if (isDraggingRef.current || e.buttons !== 0 || selectionResult) return;
 
     const map = glyphMapRef.current;
     const coords = clientToBaseCoords(e.clientX, e.clientY);
@@ -497,7 +505,9 @@ const PdfPageCanvasInner: React.FC<PdfPageCanvasProps> = ({
         <span className="font-mono-num shrink-0">第 {pageNumber} 页</span>
         <span className="hidden xl:inline truncate">
           {lookupMode === 'hover'
-            ? '悬停或双击单词即译（也可拖选短语） · 点击段落右侧图标可译单段'
+            ? allowSelectionInHover
+              ? '悬停单词即译，拖选短语亦可弹窗 · 点击段落右侧图标可译单段'
+              : '悬停单词即译（拖选仅用于选中复制，不弹窗） · 点击段落右侧图标可译单段'
             : '拖选或双击任意词语即译 · 点击段落右侧图标可译单段'}
         </span>
       </div>

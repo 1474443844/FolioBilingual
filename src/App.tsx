@@ -2744,6 +2744,7 @@ export default function App() {
                     highlightedParagraphId={highlightedParagraphId}
                     lookupMode={readerPrefs.lookupMode}
                     hoverDelayMs={readerPrefs.hoverDelayMs}
+                    allowSelectionInHover={Boolean(readerPrefs.allowSelectionInHover)}
                     activeLookupWord={selectionPopover?.word}
                     scrollContainerRef={interleavedScrollRef}
                     syncTarget={bilingualSyncTarget}
@@ -2780,6 +2781,7 @@ export default function App() {
                         highlightedParagraphId={highlightedParagraphId}
                         lookupMode={readerPrefs.lookupMode}
                         hoverDelayMs={readerPrefs.hoverDelayMs}
+                        allowSelectionInHover={Boolean(readerPrefs.allowSelectionInHover)}
                         activeLookupWord={selectionPopover?.word}
                         jumpRequest={jumpRequest}
                         onEffectiveScaleChange={setEffectiveScale}
@@ -2816,6 +2818,7 @@ export default function App() {
                         highlightedParagraphId={highlightedParagraphId}
                         lookupMode={readerPrefs.lookupMode}
                         hoverDelayMs={readerPrefs.hoverDelayMs}
+                        allowSelectionInHover={Boolean(readerPrefs.allowSelectionInHover)}
                         activeLookupWord={selectionPopover?.word}
                         scrollContainerRef={bilingualScrollRef}
                         syncTarget={bilingualSyncTarget}
